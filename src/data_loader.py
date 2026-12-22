@@ -13,6 +13,8 @@ def load_beir_dataset(
     corpus: Dict[str, Dict[str, str]] = {}
     with open(os.path.join(base_path, "corpus.jsonl"), "r", encoding="utf-8") as f:
         for line in f:
+            if not line.strip():
+                continue
             doc = json.loads(line)
             corpus[str(doc["_id"])] = {
                 "title": doc.get("title", ""),
@@ -24,8 +26,7 @@ def load_beir_dataset(
     with open(os.path.join(base_path, "queries.jsonl"), "r", encoding="utf-8") as f:
         for line in f:
             if not line.strip():
-                 continue
-
+                continue
             q = json.loads(line)
             queries[str(q["_id"])] = q["text"]
 
@@ -36,18 +37,17 @@ def load_beir_dataset(
         reader = csv.reader(f, delimiter="\t")
         next(reader)  # skip header
         for row in reader:
-         if not row:
-           continue
-         qid, doc_id, score = str(row[0]), str(row[1]), row[2]
-         score_int = int(score)
-         if score_int > 0:
+            if not row:
+                continue
+            qid, doc_id, score = str(row[0]), str(row[1]), row[2]
+            score_int = int(score)
+            if score_int > 0:
                 qrels.setdefault(qid, {})[doc_id] = score_int
 
     # Keep only queries that exist in the chosen split's qrels
     filtered_queries = {qid: queries[qid] for qid in qrels if qid in queries}
     filtered_qrels = {qid: qrels[qid] for qid in filtered_queries}
     return corpus, filtered_queries, filtered_qrels
-
 
 
 if __name__ == "__main__":
